@@ -7,13 +7,6 @@ const DEFAULT_COORDS = { lat: 20.2961, lng: 85.8245 };
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
 const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif'];
 
-const POTHOLE_CATEGORIES = [
-  'Road Pothole',
-  'Surface Cave-in',
-  'Waterlogged Pit',
-  'Damaged Asphalt',
-];
-
 function LodgeGrievance({
   currentUser,
   departments = [],
@@ -22,7 +15,6 @@ function LodgeGrievance({
   onTrackNewGrievance,
 }) {
   const [selectedDeptId, setSelectedDeptId] = useState('');
-  const [issueType, setIssueType] = useState('Road Pothole');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
   const [coords, setCoords] = useState(DEFAULT_COORDS);
@@ -34,6 +26,7 @@ function LodgeGrievance({
   const [photoPreview, setPhotoPreview] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const [duplicatePopupMsg, setDuplicatePopupMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedReceipt, setSubmittedReceipt] = useState(null);
 
@@ -41,9 +34,6 @@ function LodgeGrievance({
     if (departments.length > 0 && !selectedDeptId) {
       const primary = departments.find((d) => d.isPrimaryRoads) || departments[0];
       setSelectedDeptId(primary.id);
-      if (!primary.isPrimaryRoads && primary.category) {
-        setIssueType(primary.category);
-      }
     }
   }, [departments, selectedDeptId]);
 
@@ -61,14 +51,6 @@ function LodgeGrievance({
 
   const handleDepartmentChange = (deptId) => {
     setSelectedDeptId(deptId);
-    const dept = departments.find((d) => d.id === deptId);
-    if (dept) {
-      if (dept.isPrimaryRoads || dept.aiEnabled) {
-        setIssueType('Road Pothole');
-      } else {
-        setIssueType(dept.category || dept.name);
-      }
-    }
   };
 
   const handleUseCurrentLocation = () => {
@@ -180,7 +162,6 @@ function LodgeGrievance({
     if (selectedDeptId) {
       formData.append('departmentId', selectedDeptId);
     }
-    formData.append('category', issueType.trim() || 'Road Pothole');
     formData.append('location', location.trim());
     formData.append('coordinates', `${coords.lat}, ${coords.lng}`);
     formData.append('description', description.trim());
@@ -198,7 +179,14 @@ function LodgeGrievance({
       setPhotoPreview('');
       setPhotoError('');
     } catch (err) {
-      setSubmitError(err.message || 'Failed to register grievance. Please try again.');
+      if (err.status === 409) {
+        setDuplicatePopupMsg(
+          err.message ||
+            'A duplicate active complaint already exists within 200m of this location.'
+        );
+      } else {
+        setSubmitError(err.message || 'Failed to register grievance. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -322,49 +310,24 @@ function LodgeGrievance({
                 </div>
               </div>
 
-              <div className="form-row-two">
-                <div className="grievance-group">
-                  <label>Municipal Department *</label>
-                  <select
-                    value={selectedDeptId}
-                    onChange={(e) => handleDepartmentChange(e.target.value)}
-                  >
-                    {departments.length === 0 ? (
-                      <option value="">
-                        Roads &amp; Pothole Maintenance Division
-                      </option>
-                    ) : (
-                      departments.map((dept) => (
-                        <option key={dept.id} value={dept.id}>
-                          {dept.name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
-
-                <div className="grievance-group">
-                  <label>Grievance Category *</label>
-                  {isPotholeDept ? (
-                    <select
-                      value={issueType}
-                      onChange={(e) => setIssueType(e.target.value)}
-                    >
-                      {POTHOLE_CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+              <div className="grievance-group">
+                <label>Department *</label>
+                <select
+                  value={selectedDeptId}
+                  onChange={(e) => handleDepartmentChange(e.target.value)}
+                >
+                  {departments.length === 0 ? (
+                    <option value="">
+                      Roads &amp; Pothole Maintenance Division
+                    </option>
                   ) : (
-                    <input
-                      type="text"
-                      value={issueType}
-                      onChange={(e) => setIssueType(e.target.value)}
-                      required
-                    />
+                    departments.map((dept) => (
+                      <option key={dept.id} value={dept.id}>
+                        {dept.name}
+                      </option>
+                    ))
                   )}
-                </div>
+                </select>
               </div>
 
               {!isPotholeDept && selectedDept && (
@@ -496,6 +459,27 @@ function LodgeGrievance({
           )}
         </div>
       </div>
+
+      {duplicatePopupMsg && (
+        <div
+          className="duplicate-popup-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="duplicate-popup-title"
+        >
+          <div className="duplicate-popup-modal">
+            <h3 id="duplicate-popup-title">Duplicate Complaint Detected</h3>
+            <p>{duplicatePopupMsg}</p>
+            <button
+              type="button"
+              className="btn-submit-grievance"
+              onClick={() => setDuplicatePopupMsg('')}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

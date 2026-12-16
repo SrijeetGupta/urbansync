@@ -21,13 +21,14 @@ public record AiAnalysisResponse(
         Instant analyzedAt
 ) {
     public static AiAnalysisResponse from(AiAnalysisLog log) {
+        String imgId = log.getImage() != null ? log.getImage().getId() : null;
         return new AiAnalysisResponse(
                 log.getId(),
-                log.getImageId(),
-                log.getImageId() != null ? "/api/images/" + log.getImageId() : null,
+                imgId,
+                imgId != null ? "/api/images/" + imgId : null,
                 log.getGrievanceId(),
-                log.getDepartmentId(),
-                log.getDepartmentName(),
+                log.getDepartment().getId(),
+                log.getDepartment().getName(),
                 log.isAiInvoked(),
                 log.getStatus(),
                 log.getScore(),

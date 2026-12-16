@@ -78,26 +78,18 @@ public class GrievanceService {
                 : request.category().trim();
 
         String grievanceId = generateNextGrievanceId();
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
-        String todayIso = today.toString();
-        String nowStamp = LocalDateTime.now(ZoneId.of("Asia/Kolkata")).format(DISPLAY_STAMP_FORMAT);
+        String nowStamp = currentDisplayTimestamp();
 
         Grievance grievance = new Grievance();
         grievance.setId(grievanceId);
-        grievance.setCitizenId(citizen.getId());
-        grievance.setCitizenName(citizen.getName());
-        grievance.setCitizenContact(citizen.getContact());
-        grievance.setDepartmentId(department.getId());
-        grievance.setDepartmentName(department.getName());
+        grievance.setCitizen(citizen);
+        grievance.setDepartment(department);
         grievance.setCategory(category);
         grievance.setLocation(request.location().trim());
-        grievance.setLandmark(request.landmark() != null ? request.landmark().trim() : null);
         grievance.setCoordinates(normalizedCoordinates);
         grievance.setDescription(request.description().trim());
         grievance.setStatus(GrievanceStatus.SUBMITTED);
         grievance.setDeptRemarks("Awaiting review by " + department.getName() + ".");
-        grievance.setSubmittedDate(todayIso);
-        grievance.setUpdatedDate(nowStamp);
         grievance.addTimelineEntry(
                 "Complaint Lodged",
                 "Grievance registered by citizen for " + department.getName() + ".",
@@ -106,31 +98,18 @@ public class GrievanceService {
 
         StoredImage storedImage = resolveBeforeImage(imageFile, request.beforeImageId(), citizen.getId());
         if (storedImage != null) {
-            grievance.setBeforeImageId(storedImage.getId());
-            grievance.setBeforePhoto("/api/images/" + storedImage.getId());
+            grievance.setBeforeImage(storedImage);
         }
 
-        // Persist grievance first so foreign/log references exist, then evaluate image via AI router
         grievance = grievanceRepository.save(grievance);
 
         if (storedImage != null) {
             AiAnalysisLog aiLog = aiRoutingService.evaluateStoredImage(
                     storedImage,
                     department,
-                    grievance.getId(),
-                    citizen.getId()
+                    grievance.getId()
             );
-            aiRoutingService.applyAiLogToGrievance(grievance, aiLog);
-            grievance = grievanceRepository.save(grievance);
-        } else if (!aiRoutingService.isPotholeDepartment(department)) {
-            grievance.setAiEvaluated(false);
-            grievance.setAiStatus(AiStatus.SKIPPED_NON_POTHOLE_DEPARTMENT);
-            grievance.setAiMessage(aiRoutingService.buildNonPotholeDepartmentMessage(department));
-            grievance = grievanceRepository.save(grievance);
-        } else {
-            grievance.setAiEvaluated(false);
-            grievance.setAiStatus(AiStatus.NO_IMAGE);
-            grievance.setAiMessage("No site image uploaded; AI pothole detection was not run.");
+            grievance.setAiLog(aiLog);
             grievance = grievanceRepository.save(grievance);
         }
 
@@ -151,7 +130,7 @@ public class GrievanceService {
     }
 
     public List<GrievanceResponse> getCitizenGrievances(String citizenId) {
-        return grievanceRepository.findByCitizenIdOrderByCreatedAtDesc(citizenId).stream()
+        return grievanceRepository.findByCitizen_IdOrderByCreatedAtDesc(citizenId).stream()
                 .map(GrievanceResponse::from)
                 .toList();
     }
@@ -167,8 +146,8 @@ public class GrievanceService {
         List<Grievance> list;
         if (departmentId != null && !departmentId.isBlank()) {
             list = hasStatus
-                    ? grievanceRepository.findByDepartmentIdAndStatusOrderByCreatedAtDesc(departmentId, status)
-                    : grievanceRepository.findByDepartmentIdOrderByCreatedAtDesc(departmentId);
+                    ? grievanceRepository.findByDepartment_IdAndStatusOrderByCreatedAtDesc(departmentId, status)
+                    : grievanceRepository.findByDepartment_IdOrderByCreatedAtDesc(departmentId);
         } else {
             list = hasStatus
                     ? grievanceRepository.findByStatusOrderByCreatedAtDesc(status)
@@ -195,12 +174,8 @@ public class GrievanceService {
 
         String nowStamp = currentDisplayTimestamp();
         grievance.setStatus(GrievanceStatus.ACCEPTED);
-        grievance.setContractorId(contractor.getId());
-        grievance.setContractorName(contractor.getName());
-        grievance.setContractorEmail(contractor.getEmail());
-        grievance.setContractorContact(contractor.getContact());
+        grievance.setContractor(contractor);
         grievance.setDeptRemarks(remark.trim());
-        grievance.setUpdatedDate(nowStamp);
         grievance.addTimelineEntry(
                 "Contractor Mobilized",
                 remark.trim() + " (Assigned: " + contractor.getName() + ")",
@@ -221,7 +196,6 @@ public class GrievanceService {
         String nowStamp = currentDisplayTimestamp();
         grievance.setStatus(GrievanceStatus.DECLINED);
         grievance.setDeptRemarks(remark.trim());
-        grievance.setUpdatedDate(nowStamp);
         grievance.addTimelineEntry("Complaint Rejected", remark.trim(), nowStamp);
 
         return GrievanceResponse.from(grievanceRepository.save(grievance));
@@ -238,7 +212,6 @@ public class GrievanceService {
         String nowStamp = currentDisplayTimestamp();
         grievance.setStatus(GrievanceStatus.IN_PROGRESS);
         grievance.setDeptRemarks(remark.trim());
-        grievance.setUpdatedDate(nowStamp);
         grievance.addTimelineEntry("Restoration Underway", remark.trim(), nowStamp);
 
         return GrievanceResponse.from(grievanceRepository.save(grievance));
@@ -274,10 +247,8 @@ public class GrievanceService {
         String nowStamp = currentDisplayTimestamp();
 
         grievance.setStatus(GrievanceStatus.RESOLVED);
-        grievance.setResolutionImageId(resolutionImage.getId());
-        grievance.setResolutionPhoto("/api/images/" + resolutionImage.getId());
+        grievance.setResolutionImage(resolutionImage);
         grievance.setDeptRemarks(closingRemark);
-        grievance.setUpdatedDate(nowStamp);
         grievance.addTimelineEntry("Surface Restored", closingRemark, nowStamp);
 
         return GrievanceResponse.from(grievanceRepository.save(grievance));
@@ -289,7 +260,7 @@ public class GrievanceService {
             return;
         }
 
-        List<Grievance> existingInDept = grievanceRepository.findByDepartmentIdOrderByCreatedAtDesc(departmentId);
+        List<Grievance> existingInDept = grievanceRepository.findByDepartment_IdOrderByCreatedAtDesc(departmentId);
         for (Grievance previous : existingInDept) {
             double[] prevCoords = parseCoordinates(previous.getCoordinates());
             if (prevCoords == null) {
@@ -351,7 +322,7 @@ public class GrievanceService {
 
     private void assertDepartmentAccess(Grievance grievance, String actorDepartmentId) {
         if (actorDepartmentId != null && !actorDepartmentId.isBlank()
-                && !actorDepartmentId.equals(grievance.getDepartmentId())) {
+                && !actorDepartmentId.equals(grievance.getDepartment().getId())) {
             throw new ForbiddenException("You can only manage grievances assigned to your department.");
         }
     }

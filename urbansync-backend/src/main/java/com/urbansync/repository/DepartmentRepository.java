@@ -7,7 +7,6 @@ import java.util.Optional;
 
 public interface DepartmentRepository extends JpaRepository<Department, String> {
     Optional<Department> findByNameIgnoreCase(String name);
-    Optional<Department> findByCodeIgnoreCase(String code);
     Optional<Department> findFirstByPrimaryRoadsTrue();
     boolean existsByNameIgnoreCase(String name);
     boolean existsByEmailIgnoreCase(String email);

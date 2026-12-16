@@ -18,9 +18,6 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -72,7 +69,7 @@ public class LocalImageStorageService {
         }
 
         String rawContentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT).trim();
-        String originalFilename = sanitizeOriginalFilename(file.getOriginalFilename());
+        String originalFilename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
         String ext = extractExtension(originalFilename);
 
         if (!MIME_TO_EXT.containsKey(rawContentType)) {
@@ -100,12 +97,11 @@ public class LocalImageStorageService {
         String normalizedMime = "image/jpg".equals(rawContentType) ? "image/jpeg" : rawContentType;
         String finalExt = ext.isEmpty() ? expectedExt : ext;
         String uniqueId = "IMG-" + UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT);
-        String storedFilename = uniqueId + finalExt;
         String folderName = purposeFolder(purpose);
-        String relativePath = folderName + "/" + storedFilename;
+        String filePath = folderName + "/" + uniqueId + finalExt;
 
         Path targetDir = uploadRoot.resolve(folderName).normalize();
-        Path targetFile = uploadRoot.resolve(relativePath).normalize();
+        Path targetFile = uploadRoot.resolve(filePath).normalize();
         if (!targetFile.startsWith(uploadRoot)) {
             throw new BadRequestException("Invalid storage path.");
         }
@@ -119,13 +115,8 @@ public class LocalImageStorageService {
 
         StoredImage entity = new StoredImage();
         entity.setId(uniqueId);
-        entity.setOriginalFilename(originalFilename);
-        entity.setStoredFilename(storedFilename);
-        entity.setRelativePath(relativePath);
+        entity.setFilePath(filePath);
         entity.setContentType(normalizedMime);
-        entity.setFileSize(bytes.length);
-        entity.setSha256Hash(sha256Hex(bytes));
-        entity.setPurpose(purpose);
         entity.setUploadedByUserId(uploadedByUserId);
 
         return storedImageRepository.save(entity);
@@ -137,7 +128,7 @@ public class LocalImageStorageService {
     }
 
     public Resource loadAsResource(StoredImage image) {
-        Path filePath = resolveSafePath(image.getRelativePath());
+        Path filePath = resolveSafePath(image.getFilePath());
         try {
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
@@ -150,7 +141,7 @@ public class LocalImageStorageService {
     }
 
     public byte[] readImageBytes(StoredImage image) {
-        Path filePath = resolveSafePath(image.getRelativePath());
+        Path filePath = resolveSafePath(image.getFilePath());
         try {
             if (!Files.exists(filePath)) {
                 throw new ResourceNotFoundException("Image file missing from local storage for ID: " + image.getId());
@@ -159,6 +150,10 @@ public class LocalImageStorageService {
         } catch (IOException ex) {
             throw new IllegalStateException("Failed to read stored image from disk: " + image.getId(), ex);
         }
+    }
+
+    public String getFilenameForAi(StoredImage image) {
+        return Paths.get(image.getFilePath()).getFileName().toString();
     }
 
     private Path resolveSafePath(String relativePath) {
@@ -175,14 +170,6 @@ public class LocalImageStorageService {
             case GRIEVANCE_RESOLUTION -> "resolutions";
             case AI_INSPECTION -> "inspections";
         };
-    }
-
-    private String sanitizeOriginalFilename(String name) {
-        if (name == null || name.isBlank()) {
-            return "image.jpg";
-        }
-        String clean = Paths.get(name).getFileName().toString().replaceAll("[^a-zA-Z0-9._-]", "_");
-        return clean.length() > 200 ? clean.substring(clean.length() - 200) : clean;
     }
 
     private String extractExtension(String filename) {
@@ -217,15 +204,6 @@ public class LocalImageStorageService {
         };
         if (!valid) {
             throw new BadRequestException("Uploaded file content does not match a valid JPG, PNG, or GIF image.");
-        }
-    }
-
-    private String sha256Hex(byte[] bytes) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(bytes));
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 algorithm unavailable", ex);
         }
     }
 }

@@ -5,7 +5,6 @@ import com.urbansync.entity.Department;
 
 public record DepartmentDto(
         String id,
-        String code,
         String name,
         String category,
         String head,
@@ -18,7 +17,6 @@ public record DepartmentDto(
     public static DepartmentDto from(Department dept, long activeComplaints) {
         return new DepartmentDto(
                 dept.getId(),
-                dept.getCode(),
                 dept.getName(),
                 dept.getCategory(),
                 dept.getHead(),

@@ -59,7 +59,6 @@ public class GrievanceController {
             @RequestParam(value = "departmentName", required = false) String departmentName,
             @RequestParam(value = "category", required = false) String category,
             @RequestParam("location") String location,
-            @RequestParam(value = "landmark", required = false) String landmark,
             @RequestParam(value = "coordinates", required = false) String coordinates,
             @RequestParam("description") String description,
             @RequestParam(value = "beforeImageId", required = false) String beforeImageId,
@@ -76,7 +75,6 @@ public class GrievanceController {
                 departmentName,
                 category,
                 location,
-                landmark,
                 coordinates,
                 description,
                 beforeImageId
@@ -96,10 +94,9 @@ public class GrievanceController {
 
     @PostMapping("/{id}/analyze")
     public ResponseEntity<AiAnalysisResponse> analyzeGrievanceImage(
-            @PathVariable String id,
-            @AuthenticationPrincipal CustomUserDetails principal
+            @PathVariable String id
     ) {
-        return ResponseEntity.ok(aiRoutingService.analyzeGrievance(id, principal.getId()));
+        return ResponseEntity.ok(aiRoutingService.analyzeGrievance(id));
     }
 
     @PostMapping("/{id}/accept")

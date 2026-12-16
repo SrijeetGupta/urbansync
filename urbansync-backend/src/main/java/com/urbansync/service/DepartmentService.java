@@ -9,6 +9,7 @@ import com.urbansync.entity.User;
 import com.urbansync.exception.BadRequestException;
 import com.urbansync.exception.ConflictException;
 import com.urbansync.exception.ResourceNotFoundException;
+import com.urbansync.repository.AiAnalysisLogRepository;
 import com.urbansync.repository.DepartmentRepository;
 import com.urbansync.repository.GrievanceRepository;
 import com.urbansync.repository.UserRepository;
@@ -33,17 +34,20 @@ public class DepartmentService {
 
     private final DepartmentRepository departmentRepository;
     private final GrievanceRepository grievanceRepository;
+    private final AiAnalysisLogRepository aiAnalysisLogRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DepartmentService(
             DepartmentRepository departmentRepository,
             GrievanceRepository grievanceRepository,
+            AiAnalysisLogRepository aiAnalysisLogRepository,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder
     ) {
         this.departmentRepository = departmentRepository;
         this.grievanceRepository = grievanceRepository;
+        this.aiAnalysisLogRepository = aiAnalysisLogRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -85,18 +89,15 @@ public class DepartmentService {
 
         Department dept = new Department();
         dept.setId("DEPT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
-        dept.setCode(toCode(cleanName));
         dept.setName(cleanName);
         dept.setCategory(cleanCategory);
         dept.setHead(cleanHead);
         dept.setEmail(cleanEmail);
         // Only the primary Roads & Pothole Maintenance Division has AI enabled
         dept.setPrimaryRoads(false);
-        dept.setAiEnabled(false);
 
         Department saved = departmentRepository.save(dept);
 
-        // Provision a department login account so the department head can sign in immediately
         User deptUser = new User();
         deptUser.setId("DUSR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
         deptUser.setRole(Role.DEPARTMENT);
@@ -106,7 +107,6 @@ public class DepartmentService {
         deptUser.setAddress(cleanName + " (" + cleanHead + ")");
         deptUser.setDepartmentId(saved.getId());
         deptUser.setPasswordHash(passwordEncoder.encode(rawPassword));
-        deptUser.setActive(true);
         userRepository.save(deptUser);
 
         return DepartmentDto.from(saved, 0L);
@@ -123,24 +123,15 @@ public class DepartmentService {
             throw new ConflictException("Cannot delete \"" + dept.getName() + "\" because "
                     + activeTasks + " active/uncompleted complaint(s) are currently assigned to it.");
         }
+        if (grievanceRepository.existsByDepartment_Id(dept.getId())) {
+            throw new ConflictException("Cannot delete \"" + dept.getName() + "\" because historical complaints reference it.");
+        }
+        aiAnalysisLogRepository.deleteByDepartment_Id(dept.getId());
         userRepository.deleteByDepartmentId(dept.getId());
         departmentRepository.delete(dept);
     }
 
     private long countActiveWorkload(String departmentId) {
-        return grievanceRepository.countByDepartmentIdAndStatusIn(departmentId, ACTIVE_STATUSES);
-    }
-
-    private String toCode(String name) {
-        String slug = name.toUpperCase(Locale.ROOT)
-                .replaceAll("[^A-Z0-9]+", "_")
-                .replaceAll("^_+|_+$", "");
-        if (slug.length() > 40) {
-            slug = slug.substring(0, 40);
-        }
-        if (departmentRepository.findByCodeIgnoreCase(slug).isPresent()) {
-            slug = slug + "_" + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
-        }
-        return slug;
+        return grievanceRepository.countByDepartment_IdAndStatusIn(departmentId, ACTIVE_STATUSES);
     }
 }

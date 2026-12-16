@@ -125,7 +125,7 @@ class UrbanSyncIntegrationTest {
                         .header("Authorization", "Bearer " + citizenToken))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.imageId").isNotEmpty())
-                .andExpect(jsonPath("$.sha256Hash").isNotEmpty())
+                .andExpect(jsonPath("$.contentType").value("image/png"))
                 .andExpect(jsonPath("$.url").isNotEmpty())
                 .andReturn();
 

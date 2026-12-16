@@ -15,20 +15,16 @@ public class AiAnalysisLog {
     @Column(length = 64, nullable = false)
     private String id;
 
-    @Column(name = "image_id", length = 64, nullable = false)
-    private String imageId;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "image_id")
+    private StoredImage image;
 
     @Column(name = "grievance_id", length = 36)
     private String grievanceId;
 
-    @Column(name = "department_id", length = 36, nullable = false)
-    private String departmentId;
-
-    @Column(name = "department_name", length = 160, nullable = false)
-    private String departmentName;
-
-    @Column(name = "requested_by_user_id", length = 36)
-    private String requestedByUserId;
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "department_id", nullable = false)
+    private Department department;
 
     @Column(name = "ai_invoked", nullable = false)
     private boolean aiInvoked;
@@ -49,9 +45,6 @@ public class AiAnalysisLog {
     @Column(length = 500, nullable = false)
     private String message;
 
-    @Column(name = "raw_response", columnDefinition = "TEXT")
-    private String rawResponse;
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -70,12 +63,12 @@ public class AiAnalysisLog {
         this.id = id;
     }
 
-    public String getImageId() {
-        return imageId;
+    public StoredImage getImage() {
+        return image;
     }
 
-    public void setImageId(String imageId) {
-        this.imageId = imageId;
+    public void setImage(StoredImage image) {
+        this.image = image;
     }
 
     public String getGrievanceId() {
@@ -86,28 +79,12 @@ public class AiAnalysisLog {
         this.grievanceId = grievanceId;
     }
 
-    public String getDepartmentId() {
-        return departmentId;
+    public Department getDepartment() {
+        return department;
     }
 
-    public void setDepartmentId(String departmentId) {
-        this.departmentId = departmentId;
-    }
-
-    public String getDepartmentName() {
-        return departmentName;
-    }
-
-    public void setDepartmentName(String departmentName) {
-        this.departmentName = departmentName;
-    }
-
-    public String getRequestedByUserId() {
-        return requestedByUserId;
-    }
-
-    public void setRequestedByUserId(String requestedByUserId) {
-        this.requestedByUserId = requestedByUserId;
+    public void setDepartment(Department department) {
+        this.department = department;
     }
 
     public boolean isAiInvoked() {
@@ -156,14 +133,6 @@ public class AiAnalysisLog {
 
     public void setMessage(String message) {
         this.message = message;
-    }
-
-    public String getRawResponse() {
-        return rawResponse;
-    }
-
-    public void setRawResponse(String rawResponse) {
-        this.rawResponse = rawResponse;
     }
 
     public Instant getCreatedAt() {

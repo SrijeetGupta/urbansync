@@ -325,3 +325,40 @@
   font-size: 0.84rem;
   font-weight: 600;
 }
+
+
+/* Duplicate Complaint Popup */
+.duplicate-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.duplicate-popup-modal {
+  width: 100%;
+  max-width: 460px;
+  background-color: #ffffff;
+  border-top: 5px solid #991b1b;
+  border-radius: 8px;
+  padding: 24px 26px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+}
+
+.duplicate-popup-modal h3 {
+  color: #991b1b;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.duplicate-popup-modal p {
+  color: #334155;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}

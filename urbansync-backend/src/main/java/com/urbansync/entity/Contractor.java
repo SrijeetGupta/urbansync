@@ -19,12 +19,6 @@ public class Contractor {
     @Column(length = 190, nullable = false, unique = true)
     private String email;
 
-    @Column(length = 25)
-    private String contact;
-
-    @Column(nullable = false)
-    private boolean active = true;
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -57,22 +51,6 @@ public class Contractor {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getContact() {
-        return contact;
-    }
-
-    public void setContact(String contact) {
-        this.contact = contact;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
     }
 
     public Instant getCreatedAt() {

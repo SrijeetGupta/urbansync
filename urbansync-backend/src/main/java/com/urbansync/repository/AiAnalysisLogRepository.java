@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface AiAnalysisLogRepository extends JpaRepository<AiAnalysisLog, String> {
     List<AiAnalysisLog> findByGrievanceIdOrderByCreatedAtDesc(String grievanceId);
-    List<AiAnalysisLog> findByImageIdOrderByCreatedAtDesc(String imageId);
+    void deleteByDepartment_Id(String departmentId);
 }

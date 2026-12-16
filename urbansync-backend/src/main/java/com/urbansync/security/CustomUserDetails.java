@@ -17,7 +17,6 @@ public class CustomUserDetails implements UserDetails {
     private final String passwordHash;
     private final Role role;
     private final String departmentId;
-    private final boolean active;
     private final List<GrantedAuthority> authorities;
 
     public CustomUserDetails(User user) {
@@ -27,7 +26,6 @@ public class CustomUserDetails implements UserDetails {
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole();
         this.departmentId = user.getDepartmentId();
-        this.active = user.isActive();
         this.authorities = List.of(new SimpleGrantedAuthority(user.getRole().authority()));
     }
 
@@ -69,7 +67,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return active;
+        return true;
     }
 
     @Override
@@ -79,6 +77,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return active;
+        return true;
     }
 }

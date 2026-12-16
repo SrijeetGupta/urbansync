@@ -56,7 +56,6 @@ public class AuthService {
         user.setContact(normalizedContact);
         user.setAddress(request.address().trim());
         user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setActive(true);
 
         User saved = userRepository.save(user);
         String token = jwtService.generateToken(saved);

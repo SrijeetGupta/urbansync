@@ -1,7 +1,5 @@
 package com.urbansync.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.urbansync.dto.AiAnalysisResponse;
 import com.urbansync.dto.AiPredictionResult;
 import com.urbansync.entity.AiAnalysisLog;
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -32,22 +29,19 @@ public class AiRoutingService {
     private final AiAnalysisLogRepository aiLogRepository;
     private final DepartmentRepository departmentRepository;
     private final GrievanceRepository grievanceRepository;
-    private final ObjectMapper objectMapper;
 
     public AiRoutingService(
             LocalImageStorageService imageStorageService,
             PotholeAiGateway potholeAiGateway,
             AiAnalysisLogRepository aiLogRepository,
             DepartmentRepository departmentRepository,
-            GrievanceRepository grievanceRepository,
-            ObjectMapper objectMapper
+            GrievanceRepository grievanceRepository
     ) {
         this.imageStorageService = imageStorageService;
         this.potholeAiGateway = potholeAiGateway;
         this.aiLogRepository = aiLogRepository;
         this.departmentRepository = departmentRepository;
         this.grievanceRepository = grievanceRepository;
-        this.objectMapper = objectMapper;
     }
 
     /**
@@ -59,16 +53,13 @@ public class AiRoutingService {
     public AiAnalysisLog evaluateStoredImage(
             StoredImage image,
             Department department,
-            String grievanceId,
-            String requestedByUserId
+            String grievanceId
     ) {
         AiAnalysisLog log = new AiAnalysisLog();
         log.setId("AI-" + UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT));
-        log.setImageId(image.getId());
+        log.setImage(image);
         log.setGrievanceId(grievanceId);
-        log.setDepartmentId(department.getId());
-        log.setDepartmentName(department.getName());
-        log.setRequestedByUserId(requestedByUserId);
+        log.setDepartment(department);
 
         if (!isPotholeDepartment(department)) {
             log.setAiInvoked(false);
@@ -83,7 +74,7 @@ public class AiRoutingService {
         try {
             AiPredictionResult prediction = potholeAiGateway.predict(
                     imageBytes,
-                    image.getStoredFilename(),
+                    imageStorageService.getFilenameForAi(image),
                     image.getContentType()
             );
 
@@ -97,7 +88,6 @@ public class AiRoutingService {
                     prediction.score(),
                     prediction.count()
             ));
-            log.setRawResponse(serializeResult(prediction));
         } catch (Exception ex) {
             log.setStatus(AiStatus.FAILED);
             log.setMessage("Image saved locally with ID " + image.getId()
@@ -117,7 +107,7 @@ public class AiRoutingService {
     ) {
         Department department = resolveDepartment(departmentId, departmentName);
         StoredImage storedImage = imageStorageService.store(file, ImagePurpose.AI_INSPECTION, userId);
-        AiAnalysisLog log = evaluateStoredImage(storedImage, department, grievanceId, userId);
+        AiAnalysisLog log = evaluateStoredImage(storedImage, department, grievanceId);
 
         if (grievanceId != null && !grievanceId.isBlank()) {
             attachLogToGrievance(grievanceId.trim(), storedImage, log);
@@ -131,15 +121,14 @@ public class AiRoutingService {
             String imageId,
             String departmentId,
             String departmentName,
-            String grievanceId,
-            String userId
+            String grievanceId
     ) {
         if (imageId == null || imageId.isBlank()) {
             throw new BadRequestException("imageId is required.");
         }
         Department department = resolveDepartment(departmentId, departmentName);
         StoredImage storedImage = imageStorageService.getMetadata(imageId.trim());
-        AiAnalysisLog log = evaluateStoredImage(storedImage, department, grievanceId, userId);
+        AiAnalysisLog log = evaluateStoredImage(storedImage, department, grievanceId);
 
         if (grievanceId != null && !grievanceId.isBlank()) {
             attachLogToGrievance(grievanceId.trim(), storedImage, log);
@@ -149,20 +138,16 @@ public class AiRoutingService {
     }
 
     @Transactional
-    public AiAnalysisResponse analyzeGrievance(String grievanceId, String userId) {
+    public AiAnalysisResponse analyzeGrievance(String grievanceId) {
         Grievance grievance = grievanceRepository.findById(grievanceId)
                 .orElseThrow(() -> new ResourceNotFoundException("Grievance not found: " + grievanceId));
 
-        Department department = departmentRepository.findById(grievance.getDepartmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + grievance.getDepartmentId()));
-
-        if (grievance.getBeforeImageId() == null || grievance.getBeforeImageId().isBlank()) {
+        if (grievance.getBeforeImage() == null) {
             throw new BadRequestException("This grievance does not have a locally uploaded image to analyze.");
         }
 
-        StoredImage storedImage = imageStorageService.getMetadata(grievance.getBeforeImageId());
-        AiAnalysisLog log = evaluateStoredImage(storedImage, department, grievance.getId(), userId);
-        applyAiLogToGrievance(grievance, log);
+        AiAnalysisLog log = evaluateStoredImage(grievance.getBeforeImage(), grievance.getDepartment(), grievance.getId());
+        grievance.setAiLog(log);
         grievanceRepository.save(grievance);
 
         return AiAnalysisResponse.from(log);
@@ -184,25 +169,13 @@ public class AiRoutingService {
                 + "', your submission was handled directly without sending the image to the AI module.";
     }
 
-    public void applyAiLogToGrievance(Grievance grievance, AiAnalysisLog log) {
-        grievance.setAiEvaluated(log.getStatus() == AiStatus.COMPLETED);
-        grievance.setAiStatus(log.getStatus());
-        grievance.setAiScore(log.getScore());
-        grievance.setAiSeverityLevel(log.getSeverityLevel());
-        grievance.setAiPotholeCount(log.getPotholeCount());
-        grievance.setAiMessage(log.getMessage());
-        grievance.setAiRawResponse(log.getRawResponse());
-        grievance.setAiAnalyzedAt(Instant.now());
-    }
-
     private void attachLogToGrievance(String grievanceId, StoredImage storedImage, AiAnalysisLog log) {
         Grievance grievance = grievanceRepository.findById(grievanceId)
                 .orElseThrow(() -> new ResourceNotFoundException("Grievance not found: " + grievanceId));
-        if (grievance.getBeforeImageId() == null) {
-            grievance.setBeforeImageId(storedImage.getId());
-            grievance.setBeforePhoto("/api/images/" + storedImage.getId());
+        if (grievance.getBeforeImage() == null) {
+            grievance.setBeforeImage(storedImage);
         }
-        applyAiLogToGrievance(grievance, log);
+        grievance.setAiLog(log);
         grievanceRepository.save(grievance);
     }
 
@@ -216,13 +189,5 @@ public class AiRoutingService {
                     .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + departmentName));
         }
         throw new BadRequestException("Either departmentId or departmentName is required.");
-    }
-
-    private String serializeResult(AiPredictionResult result) {
-        try {
-            return objectMapper.writeValueAsString(result);
-        } catch (JsonProcessingException ex) {
-            return "{\"score\":" + result.score() + ",\"level\":\"" + result.level() + "\",\"count\":" + result.count() + "}";
-        }
     }
 }

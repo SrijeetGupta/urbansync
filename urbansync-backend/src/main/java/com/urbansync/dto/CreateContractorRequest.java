@@ -11,8 +11,5 @@ public record CreateContractorRequest(
 
         @NotBlank(message = "Contractor email is required.")
         @Email(message = "Please enter a valid contractor email.")
-        String email,
-
-        @Size(max = 25, message = "Contact must not exceed 25 characters.")
-        String contact
+        String email
 ) {}

@@ -44,10 +44,11 @@ public class ImageController {
     public ResponseEntity<Resource> getImage(@PathVariable String imageId) {
         StoredImage metadata = imageStorageService.getMetadata(imageId);
         Resource resource = imageStorageService.loadAsResource(metadata);
+        String filename = imageStorageService.getFilenameForAi(metadata);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(metadata.getContentType()))
                 .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + metadata.getStoredFilename() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
                 .body(resource);
     }
 

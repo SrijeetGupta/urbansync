@@ -38,8 +38,6 @@ public class ContractorService {
         contractor.setId("CON-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
         contractor.setName(request.name().trim());
         contractor.setEmail(cleanEmail);
-        contractor.setContact(request.contact() != null ? request.contact().trim() : null);
-        contractor.setActive(true);
 
         return ContractorDto.from(contractorRepository.save(contractor));
     }

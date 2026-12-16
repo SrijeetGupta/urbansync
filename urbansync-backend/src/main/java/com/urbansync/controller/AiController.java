@@ -44,16 +44,13 @@ public class AiController {
 
     @PostMapping(value = "/analyze", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AiAnalysisResponse> analyzeExistingImage(
-            @RequestBody AnalyzeImageRequest request,
-            @AuthenticationPrincipal CustomUserDetails principal
+            @RequestBody AnalyzeImageRequest request
     ) {
-        String userId = principal != null ? principal.getId() : null;
         AiAnalysisResponse response = aiRoutingService.analyzeExistingImage(
                 request.imageId(),
                 request.departmentId(),
                 request.departmentName(),
-                request.grievanceId(),
-                userId
+                request.grievanceId()
         );
         return ResponseEntity.ok(response);
     }
