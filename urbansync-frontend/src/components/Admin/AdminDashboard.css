@@ -1,0 +1,338 @@
+.admin-page-wrapper {
+  padding: 36px 0 60px;
+  background-color: #f8fafc;
+  flex: 1;
+}
+
+.admin-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-header-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 5px solid #13294b;
+  border-radius: 6px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 16px rgba(19, 41, 75, 0.06);
+}
+
+.admin-header-card h2 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #13294b;
+}
+
+.admin-header-card p {
+  font-size: 0.92rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-stat-tile {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 14px;
+}
+
+.admin-stat-tile .count {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #13294b;
+  line-height: 1.1;
+}
+
+.admin-stat-tile .label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+/* Filter Bar */
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-filter-btn {
+  background-color: #ffffff;
+  color: #13294b;
+  border: 1px solid #cbd5e1;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-filter-btn:hover,
+.admin-filter-btn.active {
+  background-color: #13294b;
+  color: #d4a84f;
+  border-color: #13294b;
+}
+
+/* Supervision Grievance Cards */
+.admin-grievance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-grievance-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #13294b;
+  border-radius: 6px;
+  padding: 22px 26px;
+  box-shadow: 0 3px 12px rgba(19, 41, 75, 0.05);
+}
+
+.admin-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 14px;
+}
+
+.admin-card-id {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #13294b;
+}
+
+.admin-card-meta {
+  font-size: 0.84rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.admin-status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-status-badge.submitted {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.admin-status-badge.accepted,
+.admin-status-badge.in-progress {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.admin-status-badge.resolved {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.admin-status-badge.declined {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.admin-card-body {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-info-col p {
+  font-size: 0.91rem;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.admin-photo-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #f8fafc;
+}
+
+.admin-photo-box span {
+  display: block;
+  background-color: #13294b;
+  color: #d4a84f;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 10px;
+}
+
+.admin-photo-box img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Add & Delete Departments View */
+.admin-dept-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 24px;
+}
+
+.admin-dept-box {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 5px solid #13294b;
+  border-radius: 6px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(19, 41, 75, 0.05);
+}
+
+.admin-dept-box h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #13294b;
+  margin-bottom: 6px;
+}
+
+.admin-dept-sub {
+  font-size: 0.88rem;
+  color: #475569;
+  margin-bottom: 18px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-field label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #13294b;
+}
+
+.admin-field input {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.btn-admin-primary {
+  background-color: #13294b;
+  color: #d4a84f;
+  border: none;
+  padding: 10px 18px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-admin-primary:hover {
+  background-color: #0d1d36;
+}
+
+.admin-dept-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-dept-item {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #d4a84f;
+  border-radius: 4px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.admin-dept-item .d-name {
+  font-weight: 800;
+  color: #13294b;
+  font-size: 0.98rem;
+}
+
+.admin-dept-item .d-meta {
+  font-size: 0.86rem;
+  color: #475569;
+  margin-top: 3px;
+}
+
+.dept-work-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 12px;
+}
+
+.dept-work-tag.busy {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.dept-work-tag.idle {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.btn-delete-dept {
+  background-color: #ffffff;
+  color: #991b1b;
+  border: 1.5px solid #991b1b;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-delete-dept:hover:not(:disabled) {
+  background-color: #fef2f2;
+}
+
+.btn-delete-dept:disabled {
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  cursor: not-allowed;
+  background-color: #f1f5f9;
+}
+
+@media (max-width: 900px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-card-body,
+  .admin-dept-grid {
+    grid-template-columns: 1fr;
+  }
+}

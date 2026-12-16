@@ -1,0 +1,24 @@
+spring:
+  config:
+    import: ""
+  datasource:
+    url: jdbc:h2:mem:urbansync_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+app:
+  jwt:
+    secret: TestJwtSigningSecretKeyForUrbanSyncAtLeast32CharactersLong
+    expiration-ms: 3600000
+  storage:
+    upload-dir: ./target/test-uploads
+    max-image-size-bytes: 5242880
+  ai:
+    base-url: http://localhost:8000
+  seed:
+    enabled: true

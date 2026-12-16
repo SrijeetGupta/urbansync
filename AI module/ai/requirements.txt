@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+pillow
+ultralytics==8.4.231
+torch==2.8.0
+torchvision==0.23.0

@@ -1,0 +1,199 @@
+.public-page-wrapper {
+  padding: 36px 0 60px;
+  background-color: #f8fafc;
+  flex: 1;
+}
+
+.public-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.public-header-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 5px solid #13294b;
+  border-radius: 6px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 16px rgba(19, 41, 75, 0.06);
+}
+
+.public-header-card h2 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #13294b;
+}
+
+.public-header-card p {
+  font-size: 0.94rem;
+  color: #475569;
+  margin-top: 6px;
+}
+
+/* Central Nodal Officer Card */
+.nodal-profile-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 5px solid #d4a84f;
+  border-radius: 8px;
+  padding: 28px;
+  box-shadow: 0 4px 16px rgba(19, 41, 75, 0.06);
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 780px;
+}
+
+.profile-avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #13294b;
+  flex-shrink: 0;
+  background-color: #eef2ff;
+}
+
+.profile-avatar-circle.small {
+  width: 78px;
+  height: 78px;
+}
+
+.profile-card-body {
+  flex: 1;
+}
+
+.profile-card-body h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #13294b;
+  margin-bottom: 4px;
+}
+
+.profile-designation {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #244373;
+  margin-bottom: 14px;
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+/* Department Officials 3-Card Grid */
+.officials-three-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.official-profile-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 5px solid #13294b;
+  border-radius: 8px;
+  padding: 24px 20px;
+  box-shadow: 0 4px 14px rgba(19, 41, 75, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.official-profile-card h3 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #13294b;
+  margin-top: 4px;
+}
+
+.official-profile-card .profile-designation {
+  font-size: 0.86rem;
+  margin-bottom: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+  width: 100%;
+}
+
+.official-profile-card .profile-fields {
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  font-size: 0.87rem;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #13294b;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(19, 41, 75, 0.04);
+}
+
+.faq-question-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 16px 20px;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #13294b;
+  cursor: pointer;
+}
+
+.faq-question-btn:hover {
+  background-color: #f8fafc;
+}
+
+.faq-toggle-icon {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #d4a84f;
+  flex-shrink: 0;
+}
+
+.faq-answer {
+  padding: 12px 20px 16px;
+  font-size: 0.92rem;
+  color: #334155;
+  line-height: 1.6;
+  border-top: 1px solid #f1f5f9;
+}
+
+@media (max-width: 960px) {
+  .officials-three-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nodal-profile-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .nodal-profile-card .profile-fields {
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+  }
+}
